@@ -1,0 +1,65 @@
+name: runner-failover plan
+description: Builds the ordered runner list from github, machines and first; given a token, drops offline machines.
+inputs:
+  github:
+    description: GitHub-hosted runner label, or empty for none
+    default: ''
+  machines:
+    description: Self-hosted runners, one per line, each its labels separated by commas (self-hosted is added)
+    default: ''
+  first:
+    description: github or machines, the side tried first
+    default: github
+  github_hosted:
+    description: available, or unavailable when GitHub refused a job (the GitHub-hosted runner is left out)
+    default: available
+  token:
+    description: Optional token that can read the repository's self-hosted runners
+    default: ''
+outputs:
+  runners:
+    description: JSON array of the runners to try, in order
+    value: ${{ steps.plan.outputs.runners }}
+  first:
+    description: JSON of the first runner to try
+    value: ${{ steps.plan.outputs.first }}
+runs:
+  using: composite
+  steps:
+    # github-script runs on the Node.js bundled with every runner, so this works on any OS with nothing installed.
+    - id: plan
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        GITHUB_RUNNER: ${{ inputs.github }}
+        MACHINES: ${{ inputs.machines }}
+        FIRST: ${{ inputs.first }}
+        GITHUB_HOSTED: ${{ inputs.github_hosted }}
+        STATUS_TOKEN: ${{ inputs.token }}
+      with:
+        script: |
+          const fail = (message) => core.setFailed(`runner-failover: ${message}`);
+          const oneOf = (name, value, allowed) => allowed.includes(value) || !fail(`${name} must be ${allowed.join(' or ')}, got: ${value}`);
+          const env = process.env;
+          if (!oneOf('first', env.FIRST, ['github', 'machines'])) return;
+          if (!oneOf('github_hosted', env.GITHUB_HOSTED, ['available', 'unavailable'])) return;
+          const hosted = env.GITHUB_RUNNER.trim() ? [env.GITHUB_RUNNER.trim()] : [];
+          const machines = env.MACHINES.split('\n').map((line) => line.split(',').map((l) => l.trim()).filter(Boolean))
+            .filter((labels) => labels.length > 0)
+            .map((labels) => ['self-hosted', ...labels.filter((l) => l.toLowerCase() !== 'self-hosted')]);
+          const runners = env.FIRST === 'machines' ? [...machines, ...hosted] : [...hosted, ...machines];
+          if (runners.length === 0) return fail('set github, machines or both');
+          if (runners.length > 3) return fail('at most three runners in total');
+          let usable = env.GITHUB_HOSTED === 'unavailable' ? machines : runners;
+          if (env.STATUS_TOKEN) {
+            // A machine counts when an online runner carries all of its labels (case-insensitive).
+            const client = getOctokit(env.STATUS_TOKEN);
+            const all = await client.paginate(client.rest.actions.listSelfHostedRunnersForRepo,
+              { owner: context.repo.owner, repo: context.repo.repo, per_page: 100 });
+            const online = all.filter((r) => r.status === 'online').map((r) => r.labels.map((l) => l.name.toLowerCase()));
+            const isOnline = (labels) => online.some((have) => labels.every((l) => have.includes(l.toLowerCase())));
+            usable = usable.filter((r) => !machines.includes(r) || isOnline(r));
+          }
+          if (usable.length === 0) usable = env.GITHUB_HOSTED === 'unavailable' ? machines.slice(0, 1) : runners.slice(0, 1);
+          if (usable.length === 0) return fail('GitHub refused the job and no machines are listed');
+          core.setOutput('runners', JSON.stringify(usable));
+          core.setOutput('first', JSON.stringify(usable[0]));

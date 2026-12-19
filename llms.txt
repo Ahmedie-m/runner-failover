@@ -1,0 +1,22 @@
+# runner-failover
+
+> Failover for GitHub Actions runners: a reusable workflow that tries runners in a chosen order (for example
+> GitHub-hosted first, a self-hosted machine second) and runs jobs on the first one GitHub starts, for when Actions
+> billing, minutes or spending limits make GitHub refuse hosted jobs. It also adapts Linux (bash) and Windows
+> (PowerShell 7) scripts so the fallback machine can run another operating system.
+
+Use the reusable workflow `.github/workflows/runner-failover.yml` (inputs `github`, `machines`, `first`) to pick
+the runner for every job (`needs: runner`, `runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}`). Use the action
+`Ahmedie-m/runner-failover@v0` with `written_for: linux | windows` as a step to run the same scripts on any OS.
+A job that started and failed is not retried elsewhere; only refused jobs fall through.
+
+## Docs
+
+- [README](https://github.com/Ahmedie-m/runner-failover/blob/main/README.md): what it does, quick start, inputs, FAQ
+- [runner-failover.yml](https://github.com/Ahmedie-m/runner-failover/blob/main/.github/workflows/runner-failover.yml): the reusable workflow that picks the runner
+- [action.yml](https://github.com/Ahmedie-m/runner-failover/blob/main/action.yml): the action that adapts scripts to the runner's OS
+
+## Optional
+
+- [Linux caveats](https://github.com/Ahmedie-m/runner-failover/blob/main/adapt/linux-caveats.sh): what changes for Linux scripts on macOS and Windows
+- [Windows caveats](https://github.com/Ahmedie-m/runner-failover/blob/main/adapt/windows-caveats.ps1): what changes for PowerShell scripts on Linux and macOS

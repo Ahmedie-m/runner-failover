@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-19
+
+First public release.
+
+### Added
+
+- `.github/workflows/runner-failover.yml`: one runner choice for every job in a workflow. Inputs `github` (a GitHub-hosted label), `machines`
+  (your self-hosted runners, one per line, labels separated by commas) and `first` (`github` or `machines`).
+  A probe detects jobs GitHub refuses for billing or quota; with only machines listed, or after a refusal, the check
+  runs on one of your machines at no Actions cost. Optional `RUNNER_STATUS_TOKEN` skips offline machines.
+- The `runner-failover` action (`Ahmedie-m/runner-failover@v0`): `written_for: linux | windows` adapts Linux (bash)
+  and Windows (PowerShell 7) scripts for the other operating systems.
+- Tests for the adaptation on Linux, macOS and Windows, and end-to-end tests for each setup.
+
+[Unreleased]: https://github.com/Ahmedie-m/runner-failover/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Ahmedie-m/runner-failover/releases/tag/v0.1.0

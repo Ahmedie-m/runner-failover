@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="50 192 1200 420" role="img" aria-labelledby="t d">
+  <title id="t">How runner-failover routes a job</title>
+  <desc id="d">A GitHub Actions job is refused by GitHub-hosted runners and runs on your own machine instead, on Linux, Windows or macOS.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#161b22"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3fb950"/>
+    </marker>
+    <marker id="arrowgrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#6e7681"/>
+    </marker>
+  </defs>
+  <rect x="50" y="192" width="1200" height="420" rx="24" fill="url(#bg)"/>
+  <g font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif">
+
+    <g transform="translate(0 38)">
+    <!-- job -->
+    <rect x="80" y="300" width="200" height="110" rx="16" fill="#21262d" stroke="#30363d" stroke-width="2"/>
+    <text x="180" y="348" font-size="26" font-weight="600" fill="#f0f6fc" text-anchor="middle">your job</text>
+    <text x="180" y="382" font-size="20" fill="#8b949e" text-anchor="middle">push, PR, cron</text>
+
+    <!-- refused path -->
+    <path d="M285 330 C 380 260, 420 250, 505 250" fill="none" stroke="#6e7681" stroke-width="5" stroke-dasharray="10 8" marker-end="url(#arrowgrey)"/>
+    <rect x="515" y="195" width="300" height="110" rx="16" fill="#21262d" stroke="#f85149" stroke-width="2"/>
+    <text x="665" y="243" font-size="26" font-weight="600" fill="#f0f6fc" text-anchor="middle">GitHub-hosted</text>
+    <text x="665" y="277" font-size="20" fill="#f85149" text-anchor="middle">refused: billing or quota</text>
+    <g transform="translate(800 195)"><circle r="22" fill="#f85149"/><path d="M-9 -9 L9 9 M9 -9 L-9 9" stroke="#0d1117" stroke-width="5" stroke-linecap="round"/></g>
+
+    <!-- failover path -->
+    <path d="M285 380 C 380 450, 420 460, 505 460" fill="none" stroke="#3fb950" stroke-width="5" marker-end="url(#arrow)"/>
+    <rect x="515" y="405" width="300" height="110" rx="16" fill="#21262d" stroke="#3fb950" stroke-width="2"/>
+    <text x="665" y="453" font-size="26" font-weight="600" fill="#f0f6fc" text-anchor="middle">your machine</text>
+    <text x="665" y="487" font-size="20" fill="#3fb950" text-anchor="middle">self-hosted runner</text>
+    <g transform="translate(800 405)"><circle r="22" fill="#3fb950"/><path d="M-10 0 L-3 8 L10 -8" fill="none" stroke="#0d1117" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+
+    <!-- any OS -->
+    <path d="M820 460 L 900 460" stroke="#3fb950" stroke-width="5" marker-end="url(#arrow)"/>
+    <g font-size="22" font-weight="600" fill="#f0f6fc">
+      <rect x="910" y="370" width="290" height="52" rx="12" fill="#21262d" stroke="#30363d" stroke-width="2"/>
+      <text x="1055" y="404" text-anchor="middle">Linux</text>
+      <rect x="910" y="434" width="290" height="52" rx="12" fill="#21262d" stroke="#30363d" stroke-width="2"/>
+      <text x="1055" y="468" text-anchor="middle">Windows</text>
+      <rect x="910" y="498" width="290" height="52" rx="12" fill="#21262d" stroke="#30363d" stroke-width="2"/>
+      <text x="1055" y="532" text-anchor="middle">macOS</text>
+    </g>
+    <text x="1055" y="345" font-size="20" fill="#8b949e" text-anchor="middle">same script, any OS</text>
+
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,26 @@
+name: Bug report
+description: Something does not work as the README says
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, what happened instead, and a link to the workflow run if you can share it.
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Your workflow
+      description: The job that uses runner-failover, with secrets removed.
+      render: yaml
+    validations:
+      required: true
+  - type: dropdown
+    id: runner
+    attributes:
+      label: Runner the job landed on
+      options: [GitHub-hosted, Self-hosted Linux, Self-hosted Windows, Self-hosted macOS, Not sure]
+    validations:
+      required: true
