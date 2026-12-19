@@ -160,4 +160,5 @@ as [SECURITY.md](SECURITY.md) describes. Changes are listed in [CHANGELOG.md](CH
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The MIT licence is also the end-user licence for the GitHub Marketplace listing.
+runner-failover collects no data: it runs inside your own workflows and talks only to the GitHub API, with your token.
