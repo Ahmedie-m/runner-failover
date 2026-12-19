@@ -13,7 +13,7 @@ permissions:
 jobs:
   # The Windows row falls back to a self-hosted Windows machine; Linux and macOS have no fallback here.
   runner:
-    # Never on a fork's pull request: it could otherwise run a stranger's code on a self-hosted machine.
+    # GitHub-hosted Windows first; the self-hosted machine only if GitHub refuses. Never on a fork's pull request: it could otherwise run a stranger's code on a self-hosted machine.
     if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
     uses: ./.github/workflows/runner-failover.yml
     with:
@@ -61,7 +61,8 @@ jobs:
 
   # 2. Save minutes: your machine first, GitHub-hosted when it is off.
   machines-first:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
+    # Runs on a self-hosted machine, whose public logs show its name and paths: only when started by hand.
+    if: github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/runner-failover.yml
     secrets: inherit
     with:
@@ -77,7 +78,8 @@ jobs:
 
   # 3. Own machines only, an offline (unregistered) Linux machine listed first: the token skips it.
   machines-only:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
+    # Runs on a self-hosted machine, whose public logs show its name and paths: only when started by hand.
+    if: github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/runner-failover.yml
     secrets: inherit
     with:
