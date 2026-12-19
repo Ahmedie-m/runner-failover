@@ -1,6 +1,6 @@
 name: runner-failover
 description: Run the same bash or PowerShell scripts on any runner OS, for failover across GitHub-hosted and self-hosted runners.
-author: Ahmedie-m
+author: Ahmed Abdelhalim
 branding:
   icon: shuffle
   color: green

@@ -121,6 +121,14 @@ runner-failover leans on maintained open-source tools and only covers what diffe
 - **Windows scripts on Linux and macOS** run on PowerShell 7. The aliases it drops there (`ls`, `cat`, `rm`, `sort`
   and others) and variables such as `USERPROFILE` and `TEMP` are restored.
 
+Two Windows differences sit outside a job's scripts, so runner-failover cannot adapt them; set them up once:
+
+- **Line endings.** Git for Windows' default settings check text files out with CRLF, so formatters and hash checks
+  that pass on Linux fail on Windows. Add `* text=auto eol=lf` to the repository's `.gitattributes`.
+- **`bash` from other programs.** A program that starts plain `bash` (a Python `subprocess` call, for example) can get
+  the WSL launcher in `C:\Windows\System32`, because Windows searches System32 before `PATH`. Call Git for Windows'
+  `bin\bash.exe` by its full path; it sits next to `git` (`<Git>\cmd\git.exe`, `<Git>\bin\bash.exe`).
+
 ## How it compares
 
 | | runner-failover | Tools that check runner status first |
@@ -141,6 +149,16 @@ job GitHub never started falls through, so the run fails only when every runner 
 
 **What if my own machine is offline?** A job for an offline self-hosted runner waits in the queue until the machine
 comes back; GitHub does not refuse it. With `RUNNER_STATUS_TOKEN`, offline machines are skipped up front.
+
+**What if GitHub refuses the job and every machine is offline?** The run waits. After a refusal the runner choice
+itself runs on one of your machines, so with none online it stays queued, and `timeout-minutes` does not count
+queue time. GitHub cancels a self-hosted job after 24 hours in the queue
+([Actions limits](https://docs.github.com/en/actions/reference/limits)). Keep at least one machine online, for
+example started at logon or as a service, and check the run if CI looks stuck.
+
+**Why is there a failed `probe` job in a run that worked?** The probe is how a refusal is detected: when GitHub
+refuses it, it shows as failed, and the local check takes over. Look at the `local` job and your own jobs to see
+whether the run itself passed.
 
 **Can I use it in a public repository?** Use self-hosted runners only in private repositories. GitHub recommends
 against them on public ones, where a fork's pull request could run code on your machine.

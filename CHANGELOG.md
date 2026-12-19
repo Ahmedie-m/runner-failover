@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- README: what happens when GitHub refuses a job and every machine is offline (the run waits up to GitHub's
+  24-hour queue limit), why a refused `probe` job shows as failed, and two Windows setup steps outside a job's scripts
+  (LF line endings, calling Git for Windows' bash by path).
+- Author and copyright name: Ahmed Abdelhalim (was the GitHub handle).
+
 ## [0.1.0] - 2026-12-19
 
 First public release.
