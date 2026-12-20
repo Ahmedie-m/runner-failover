@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The runner check's jobs are named "GitHub-hosted available?" (was `probe`) and "Use own machine" (was `local`),
+  so a refused probe's red X reads as "no"; after a refusal a notice and the run summary say which runner was used
+  and why. Job ids and outputs are unchanged.
 - README: what happens when GitHub refuses a job and every machine is offline (the run waits up to GitHub's
   24-hour queue limit), why a refused `probe` job shows as failed, and two Windows setup steps outside a job's scripts
   (LF line endings, calling Git for Windows' bash by path).
