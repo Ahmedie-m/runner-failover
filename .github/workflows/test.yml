@@ -11,6 +11,12 @@ permissions:
   contents: read
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node --test tests/plan.test.mjs
+
   # The Windows row falls back to a self-hosted Windows machine; Linux and macOS have no fallback here.
   runner:
     # GitHub-hosted Windows first; the self-hosted machine only if GitHub refuses. Never on a fork's pull request: it could otherwise run a stranger's code on a self-hosted machine.

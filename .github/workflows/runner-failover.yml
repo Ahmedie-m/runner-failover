@@ -3,7 +3,8 @@
 #   jobs:
 #     runner:
 #       uses: Ahmedie-m/runner-failover/.github/workflows/runner-failover.yml@v0
-#       secrets: inherit           # optional: passes RUNNER_STATUS_TOKEN to skip offline machines
+#       secrets:                   # optional: skips offline machines
+#         RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
 #       with:
 #         github: ubuntu-latest
 #         machines: Windows
