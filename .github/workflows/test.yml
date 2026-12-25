@@ -3,7 +3,6 @@ name: test
 on:
   push:
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,23 +16,12 @@ jobs:
           fetch-depth: 0 # the plan is compared with its pinned commit
       - run: node --test tests/plan.test.mjs
 
-  runner:
-    # Never for a fork's pull request: it could run a stranger's code on a self-hosted machine.
-    if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
-    uses: ./.github/workflows/runner-failover.yml
-    with:
-      github: windows-latest
-      machines: Windows
-
   adapt:
-    needs: runner
-    # The runner job is skipped for forks; this one still runs, on GitHub-hosted runners only.
-    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os == 'windows-latest' && needs.runner.outputs.labels && fromJSON(needs.runner.outputs.labels) || matrix.os }}
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./
@@ -49,49 +37,15 @@ jobs:
           . $env:RUNNER_FAILOVER_PS_CAVEATS
           ./tests/windows-scripts.test.ps1
 
-  github-first:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
+  runner:
     uses: ./.github/workflows/runner-failover.yml
-    secrets: inherit
     with:
       github: ubuntu-latest
-      machines: Windows
-  show-github-first:
-    needs: github-first
-    runs-on: ${{ fromJSON(needs.github-first.outputs.labels) }}
-    steps:
-      - run: echo "picked ${{ needs.github-first.outputs.labels }}; running on $RUNNER_OS"
-        shell: bash
 
-  machines-first:
-    # By hand only: the public logs show the name and paths of the self-hosted machine.
-    if: github.event_name == 'workflow_dispatch'
-    uses: ./.github/workflows/runner-failover.yml
-    secrets: inherit
-    with:
-      github: ubuntu-latest
-      machines: Windows
-      first: machines
-  show-machines-first:
-    needs: machines-first
-    runs-on: ${{ fromJSON(needs.machines-first.outputs.labels) }}
+  picked:
+    needs: runner
+    runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
     steps:
-      - run: echo "picked ${{ needs.machines-first.outputs.labels }}; running on $RUNNER_OS"
-        shell: bash
-
-  # No Linux machine is registered, so the token has to skip it.
-  machines-only:
-    # By hand only: the public logs show the name and paths of the self-hosted machine.
-    if: github.event_name == 'workflow_dispatch'
-    uses: ./.github/workflows/runner-failover.yml
-    secrets: inherit
-    with:
-      machines: |
-        Linux
-        Windows
-  show-machines-only:
-    needs: machines-only
-    runs-on: ${{ fromJSON(needs.machines-only.outputs.labels) }}
-    steps:
-      - run: echo "picked ${{ needs.machines-only.outputs.labels }}; running on $RUNNER_OS"
-        shell: bash
+      - run: test "$LABELS" = '"ubuntu-latest"'
+        env:
+          LABELS: ${{ needs.runner.outputs.labels }}

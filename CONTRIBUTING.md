@@ -10,4 +10,4 @@ Thanks for helping. Issues and pull requests are welcome.
    [ShellCheck](https://www.shellcheck.net/).
 5. Add a line to `CHANGELOG.md` under "Unreleased".
 
-Pull requests from forks run the tests on GitHub-hosted runners only, never on self-hosted machines.
+The tests run on GitHub-hosted runners only.

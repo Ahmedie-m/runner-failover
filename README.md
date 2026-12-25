@@ -175,7 +175,8 @@ repository, and one machine can host several. In an organization one runner can 
 ## Test
 
 `node --test tests/plan.test.mjs` tests how the runner is chosen. `bash tests/linux-scripts.test.sh` and
-`pwsh -File tests/windows-scripts.test.ps1` test the adaptation on the machine they run on. CI runs them on Linux, macOS and Windows, and checks each setup end to end.
+`pwsh -File tests/windows-scripts.test.ps1` test the adaptation on the machine they run on. CI runs these on Linux,
+macOS and Windows, and one job on the GitHub-hosted runner that runner-failover picked.
 
 ## Contributing
 

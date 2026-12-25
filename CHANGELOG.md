@@ -46,6 +46,7 @@ First public release.
   and Windows (PowerShell 7) scripts for the other operating systems.
 - Tests for the adaptation on Linux, macOS and Windows, and end-to-end tests for each setup.
 
-[Unreleased]: https://github.com/Ahmedie-m/runner-failover/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Ahmedie-m/runner-failover/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/Ahmedie-m/runner-failover/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Ahmedie-m/runner-failover/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Ahmedie-m/runner-failover/releases/tag/v0.1.0
