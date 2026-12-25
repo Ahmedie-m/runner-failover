@@ -6,12 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-25
+
 ### Fixed
 
 - An expired or wrong `RUNNER_STATUS_TOKEN` no longer fails the run: the runner is chosen as without a token, and a
   warning says so.
 - Pinning the workflow to a commit or a full version now pins all of its code. Its planning step was still taken from
   the moving `v0`.
+
+### Changed
+
+- README: pass `RUNNER_STATUS_TOKEN` by name instead of with `secrets: inherit`, so that the workflow gets no other secret.
 
 ## [0.2.0] - 2026-12-20
 
