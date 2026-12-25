@@ -1,6 +1,6 @@
-// Runs the script inside .github/actions/plan/action.yml, as GitHub does, with a stand-in for the GitHub API.
-//   node --test tests/plan.test.mjs
+// Runs the script inside the plan action as GitHub does, with a stand-in for the GitHub API.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
@@ -12,7 +12,6 @@ const planScript = new AsyncFunction('core', 'context', 'getOctokit', 'process',
 
 const machine = (status, ...labels) => ({ status, labels: ['self-hosted', ...labels].map((name) => ({ name })) });
 
-/** What the plan says for these inputs; `listRunners` answers the call for the repository's self-hosted runners. */
 async function plan(inputs, listRunners = () => assert.fail('the API must not be called without a token')) {
   const said = { outputs: {}, warnings: [], notices: [], failed: [] };
   const summary = { addRaw: () => summary, write: async () => {} };
@@ -65,4 +64,15 @@ test('every machine offline: the first one is waited for', async () => {
 test('wrong inputs are refused with a message', async () => {
   assert.match((await plan({ FIRST: 'mine' })).failed.join(), /first must be github or machines/);
   assert.match((await plan({ GITHUB_RUNNER: '', MACHINES: '' })).failed.join(), /set github, machines or both/);
+});
+
+test('the workflow names the plan by commit, and that commit holds this plan', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/runner-failover.yml', import.meta.url), 'utf8');
+  const pins = [...workflow.matchAll(/uses: \S+\/actions\/plan@(\S+)/g)].map((match) => match[1]);
+  assert.equal(pins.length, 2);
+  for (const pin of pins) {
+    assert.match(pin, /^[0-9a-f]{40}([0-9a-f]{24})?$/);
+    const pinned = execFileSync('git', ['show', `${pin}:.github/actions/plan/action.yml`], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
+    assert.equal(pinned.replaceAll('\r', ''), yaml, 'push the plan first, then put its commit in runner-failover.yml');
+  }
 });

@@ -1,5 +1,3 @@
-# Tests the script adaptation on Linux, macOS and Windows, and runner-failover.yml end to end for each setup: every
-# show-* job must run on the runner that was picked.
 name: test
 
 on:
@@ -15,11 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the plan is compared with its pinned commit
       - run: node --test tests/plan.test.mjs
 
-  # The Windows row falls back to a self-hosted Windows machine; Linux and macOS have no fallback here.
   runner:
-    # GitHub-hosted Windows first; the self-hosted machine only if GitHub refuses. Never on a fork's pull request: it could otherwise run a stranger's code on a self-hosted machine.
+    # Never for a fork's pull request: it could run a stranger's code on a self-hosted machine.
     if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
     uses: ./.github/workflows/runner-failover.yml
     with:
@@ -28,7 +27,7 @@ jobs:
 
   adapt:
     needs: runner
-    # Runs on GitHub-hosted runners only when the runner job was skipped for a fork's pull request.
+    # The runner job is skipped for forks; this one still runs, on GitHub-hosted runners only.
     if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
@@ -50,7 +49,6 @@ jobs:
           . $env:RUNNER_FAILOVER_PS_CAVEATS
           ./tests/windows-scripts.test.ps1
 
-  # 1. GitHub refuses jobs: GitHub-hosted first, your machine as backup.
   github-first:
     if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
     uses: ./.github/workflows/runner-failover.yml
@@ -65,9 +63,8 @@ jobs:
       - run: echo "picked ${{ needs.github-first.outputs.labels }}; running on $RUNNER_OS"
         shell: bash
 
-  # 2. Save minutes: your machine first, GitHub-hosted when it is off.
   machines-first:
-    # Runs on a self-hosted machine, whose public logs show its name and paths: only when started by hand.
+    # By hand only: the public logs show the name and paths of the self-hosted machine.
     if: github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/runner-failover.yml
     secrets: inherit
@@ -82,9 +79,9 @@ jobs:
       - run: echo "picked ${{ needs.machines-first.outputs.labels }}; running on $RUNNER_OS"
         shell: bash
 
-  # 3. Own machines only, an offline (unregistered) Linux machine listed first: the token skips it.
+  # No Linux machine is registered, so the token has to skip it.
   machines-only:
-    # Runs on a self-hosted machine, whose public logs show its name and paths: only when started by hand.
+    # By hand only: the public logs show the name and paths of the self-hosted machine.
     if: github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/runner-failover.yml
     secrets: inherit
